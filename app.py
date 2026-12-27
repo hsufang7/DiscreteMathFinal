@@ -1,18 +1,40 @@
-import time
+import os
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
 import streamlit as st
 
-# 0. 設定 Matplotlib 支援繁體中文（搭配 packages.txt 的 fonts-noto-cjk 與本機字體）
-plt.rcParams["font.sans-serif"] = [
-    "Noto Sans CJK TC",
-    "Noto Sans CJK JP",
-    "Microsoft JhengHei",
-    "PingFang TC",
-    "sans-serif",
-]
+# 0. 自動搜尋並強制載入雲端 Linux 的 Noto CJK 繁體中文字體
+font_dirs = ["/usr/share/fonts/opentype/noto", "/usr/share/fonts/truetype/noto"]
+font_loaded = False
+
+for f_dir in font_dirs:
+  if os.path.exists(f_dir):
+    for file in os.listdir(f_dir):
+      if "NotoSansCJK" in file and (
+          file.endswith(".ttc") or file.endswith(".otf")
+      ):
+        font_path = os.path.join(f_dir, file)
+        font_manager.fontManager.addfont(font_path)
+        prop = font_manager.FontProperties(fname=font_path)
+        plt.rcParams["font.sans-serif"] = [prop.get_name()]
+        font_loaded = True
+        break
+  if font_loaded:
+    break
+
+# 若在本機端（Windows / Mac）執行時的備用字體
+if not font_loaded:
+  plt.rcParams["font.sans-serif"] = [
+      "Microsoft JhengHei",
+      "PingFang TC",
+      "Noto Sans CJK TC",
+      "sans-serif",
+  ]
+
 plt.rcParams["axes.unicode_minus"] = False
+
 
 # 設定網頁標題與版面
 st.set_page_config(page_title="離散數學：台中公車路網演算法視覺化", layout="wide")
