@@ -1,7 +1,7 @@
-import os
-import urllib.request
-from matplotlib import font_manager
 import matplotlib.pyplot as plt
+import networkx as nx
+import pandas as pd
+import streamlit as st
 
 # 自動檢查並下載開源繁體中文字體，確保雲端 Linux 主機正常顯示中文
 font_path = "NotoSansTC-Regular.ttf"
@@ -10,7 +10,14 @@ if not os.path.exists(font_path):
     urllib.request.urlretrieve(url, font_path)
 
 font_manager.fontManager.addfont(font_path)
-plt.rcParams["font.sans-serif"] = ["Noto Sans TC"]
+# 設定 Matplotlib 使用系統安裝的繁體中文字體
+plt.rcParams["font.sans-serif"] = [
+    "Noto Sans CJK TC",
+    "Noto Sans CJK JP",
+    "Microsoft JhengHei",
+    "PingFang TC",
+    "sans-serif",
+]
 plt.rcParams["axes.unicode_minus"] = False
 
 
